@@ -1,0 +1,10 @@
+{
+  "dataset": "mnist", "precision": "float32", "latent_dim": 64, "batch": 64,
+  "threads": 2, "lr": 0.001, "betas": [0.9, 0.999], "prior": [0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1],
+  "representation": "pixel28-rms-plus-avg14-rms-v1", "epsilon_scale": 0.08, "iterations": 40,
+  "temperatures": [0.02,0.05,0.2], "periodic_samples": 500,
+  "pilot": {"seed_id": 401, "steps": 200, "checkpoint_every": 50, "diagnose_every": 50,
+           "evaluate_every": 100, "final_samples": 1000, "run_seconds": 180},
+  "production": {"seed_id": 402, "steps": 6000, "checkpoint_every": 100, "diagnose_every": 250,
+                 "evaluate_every": 500, "final_samples": 10000, "run_seconds": 3600}
+}

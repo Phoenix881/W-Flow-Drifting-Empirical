@@ -1,0 +1,70 @@
+{
+  "run_id": "840c337d9fc4e9c5fd12bd66719f3e1bd4f3a72257754d2f575da53ec15f2077",
+  "status": "completed",
+  "completed_steps": 6000,
+  "config_sha256": "a8434cfe4297cd2e90517cec680a99a0e46ea29f8afba50f1efba09dd2102bf2",
+  "elapsed": {
+    "training_seconds": 104.68683510553092,
+    "evaluation_seconds": 1.1066875848919153,
+    "io_seconds": 0.694320791400969,
+    "wall_seconds": 106.89452629163861
+  },
+  "resources": {
+    "process_high_water_rss_bytes": 1198227456,
+    "parameters": 111705,
+    "mps_allocated_bytes": 5069312,
+    "mps_driver_bytes": 1136066560
+  },
+  "environment": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "hardware": "arm64 Apple M6",
+    "python": "3.14.9",
+    "torch": "2.12.1",
+    "dependencies": {
+      "contourpy": "1.4.0",
+      "cycler": "0.12.1",
+      "filelock": "4.3.2",
+      "fonttools": "4.69.1",
+      "fsspec": "2026.9.0",
+      "Jinja2": "3.1.6",
+      "kiwisolver": "1.5.1",
+      "MarkupSafe": "3.0.4",
+      "matplotlib": "3.11.2",
+      "mpmath": "1.3.0",
+      "networkx": "3.7",
+      "numpy": "2.5.5",
+      "packaging": "26.4",
+      "pillow": "13.0.0",
+      "pyparsing": "3.3.3",
+      "python-dateutil": "4.0.0",
+      "setuptools": "81.0.0",
+      "sympy": "1.14.0",
+      "torch": "2.12.1",
+      "typing_extensions": "4.16.0",
+      "tzdata": "2026.6"
+    },
+    "lock_sha256": "59265b6689ae42be39a136be1a42512ae346afd368abb212699f915817bb926e",
+    "device": "mps",
+    "precision": "float32",
+    "threads": 2
+  },
+  "phase": "production",
+  "seed_id": 402,
+  "rng_seeds": {
+    "init": 1101228130472721790,
+    "data": 492182384668503478,
+    "query": 844753469899991750,
+    "reference": 397425844143448575,
+    "evaluation_data": 38548224674866993,
+    "evaluation_control": 769096411312711197,
+    "evaluation_latent": 1046084943353537798,
+    "projections": 201364874486275814,
+    "gallery": 1015359976437500921,
+    "diagnostic_data": 432566090674304765,
+    "diagnostic_query": 444470743824221581,
+    "diagnostic_reference": 185883824495550873
+  },
+  "artifacts": {
+    "final_sha256": "12e440c9717b4a5834a0188626b17ceb51e34ca52320e3aaac4ad16f13239ecd"
+  }
+}

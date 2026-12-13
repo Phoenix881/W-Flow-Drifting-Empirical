@@ -1,0 +1,7 @@
+{
+  "batch": 16, "latent": 64, "lr": 0.001, "iterations": 40, "epsilon_ratio": 0.16,
+  "temperatures": [0.02, 0.05, 0.2], "validation_samples": 96, "report_samples": 240,
+  "pilot": {"size":32,"frames":8,"steps":300,"checkpoint":50,"gallery":150,"seed":501,"wall_seconds":300},
+  "benchmark": {"size":64,"frames":16,"steps":1200,"checkpoint":100,"gallery":300,"seed":502,"wall_seconds":300},
+  "production": {"size":64,"frames":16,"budgets":[20000,35000,50000],"checkpoint":250,"gallery":1000,"seed":503,"wall_seconds":7200}
+}

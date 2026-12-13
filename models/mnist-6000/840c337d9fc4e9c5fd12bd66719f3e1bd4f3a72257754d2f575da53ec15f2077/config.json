@@ -1,0 +1,61 @@
+{
+  "seed_id": 402,
+  "steps": 6000,
+  "checkpoint_every": 100,
+  "diagnose_every": 250,
+  "evaluate_every": 500,
+  "final_samples": 500,
+  "run_seconds": 3600,
+  "report_samples": 10000,
+  "dataset": "mnist",
+  "precision": "float32",
+  "latent_dim": 64,
+  "batch": 64,
+  "threads": 2,
+  "lr": 0.001,
+  "betas": [
+    0.9,
+    0.999
+  ],
+  "prior": [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+  ],
+  "representation": "pixel28-rms-plus-avg14-rms-v1",
+  "periodic_samples": 500,
+  "method": "wflow",
+  "device": "mps",
+  "phase": "production",
+  "assets_sha256": "6c6815fccae402eb16374f537c47b0e954d25443762c611a0a1316b6ad902c5a",
+  "retained_steps": [
+    3000,
+    6000
+  ],
+  "rng_seeds": {
+    "init": 1101228130472721790,
+    "data": 492182384668503478,
+    "query": 844753469899991750,
+    "reference": 397425844143448575,
+    "evaluation_data": 38548224674866993,
+    "evaluation_control": 769096411312711197,
+    "evaluation_latent": 1046084943353537798,
+    "projections": 201364874486275814,
+    "gallery": 1015359976437500921,
+    "diagnostic_data": 432566090674304765,
+    "diagnostic_query": 444470743824221581,
+    "diagnostic_reference": 185883824495550873
+  },
+  "objective": {
+    "epsilon": 0.009323623180389404,
+    "iterations": 40,
+    "eta": 1.0
+  }
+}

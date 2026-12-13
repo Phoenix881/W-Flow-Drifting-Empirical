@@ -1,0 +1,7 @@
+{
+  "archive": "models/kth-90000.zip",
+  "sha256": "7455121838336dd052f7abfc0eef393eb84743213379fb1b2e4ba872e056b53e",
+  "kind": "video",
+  "step": 90000,
+  "source_sha256": "ba71a95ad8d0c7d428021a5559faea6c699d77679f44a60ed855d1d2cb3601e5"
+}

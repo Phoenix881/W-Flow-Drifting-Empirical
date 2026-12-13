@@ -1,0 +1,1 @@
+{"phase":"smoke","tag":"single-demo","steps":16,"first_eval":4,"checkpoint_every":4,"evaluate_every":8,"periodic_samples":128,"final_samples":256}

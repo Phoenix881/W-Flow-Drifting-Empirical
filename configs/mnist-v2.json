@@ -1,0 +1,1 @@
+{"batch":64,"lr":0.0005,"weights":[0.2,0.45,0.35],"encoder_steps":400,"pilot_steps":100,"production_steps":20000}

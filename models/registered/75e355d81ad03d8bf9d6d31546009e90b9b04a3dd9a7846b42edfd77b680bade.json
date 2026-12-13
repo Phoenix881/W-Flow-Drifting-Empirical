@@ -1,0 +1,7 @@
+{
+  "archive": "models/mnist-95000.zip",
+  "sha256": "75e355d81ad03d8bf9d6d31546009e90b9b04a3dd9a7846b42edfd77b680bade",
+  "kind": "image",
+  "step": 95000,
+  "source_sha256": "8b7453117e27551430d851e6a70eb4236cc39ba189ddf3c2cb46da8b9fdbc32f"
+}

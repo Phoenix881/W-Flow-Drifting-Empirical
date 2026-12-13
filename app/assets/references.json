@@ -1,0 +1,74 @@
+[
+  {
+    "clip_id": 1031,
+    "recording": "person21_boxing_d3",
+    "person": 21,
+    "action": 0,
+    "scenario": 3,
+    "split": "validation",
+    "segment": 1,
+    "start": 204,
+    "file": "clip-07.gif",
+    "sha256": "a5c6489734b7722116bbf955acf727923389fe6664af46a235698b10fc43a19d"
+  },
+  {
+    "clip_id": 2273,
+    "recording": "person23_handclapping_d3",
+    "person": 23,
+    "action": 1,
+    "scenario": 3,
+    "split": "validation",
+    "segment": 0,
+    "start": 62,
+    "file": "clip-11.gif",
+    "sha256": "6c60b4197f62d125bdb607372f50e5e06f869a529b0ee5e324ddf9eda56d76e2"
+  },
+  {
+    "clip_id": 3526,
+    "recording": "person20_handwaving_d3",
+    "person": 20,
+    "action": 2,
+    "scenario": 3,
+    "split": "validation",
+    "segment": 0,
+    "start": 31,
+    "file": "clip-02.gif",
+    "sha256": "b28948c34a5f248ca8cf4c26c91a5cb1557be25d32143d5787dc61bc2c4160b1"
+  },
+  {
+    "clip_id": 4433,
+    "recording": "person23_jogging_d2",
+    "person": 23,
+    "action": 3,
+    "scenario": 2,
+    "split": "validation",
+    "segment": 1,
+    "start": 181,
+    "file": "clip-03.gif",
+    "sha256": "a5d0349e74edc5730e755cad3d36eb91fc36db3c69773d12d3fdccae877b1bb1"
+  },
+  {
+    "clip_id": 4935,
+    "recording": "person24_running_d4",
+    "person": 24,
+    "action": 4,
+    "scenario": 4,
+    "split": "validation",
+    "segment": 3,
+    "start": 255,
+    "file": "clip-10.gif",
+    "sha256": "be7e2cefa72f3e4e23eef0e37631cd38cc65a7ad9f371c3aab9487f0320d30d1"
+  },
+  {
+    "clip_id": 5863,
+    "recording": "person19_walking_d4",
+    "person": 19,
+    "action": 5,
+    "scenario": 4,
+    "split": "validation",
+    "segment": 2,
+    "start": 323,
+    "file": "clip-06.gif",
+    "sha256": "977e3d1dc50e2f6cd8890ecb1cd4214d4877da730686d4c61c687a84c9e016bb"
+  }
+]

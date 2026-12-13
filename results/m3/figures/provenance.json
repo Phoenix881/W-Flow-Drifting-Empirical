@@ -1,0 +1,17 @@
+{
+  "plot_source_sha256": "7fc30d7027be47c924615b6aca5a65af46f8e383ebd33d5909b8d7cebd0bc59f",
+  "inputs": {
+    "runs": "34ebce1b5efe1478ccfc29b19c2c2f628d49fdc94fd8f1b8bb595065da5d7eec",
+    "modes": "8185ac7fb28e573c9a7deba16c780c4ed3b4eea91a0f2a95ec330f08b2a7647e",
+    "learning": "715359e95a167db7fadac378833103e2d00e8ade188020427acccd7999dede58",
+    "gallery": "d2a6dbb43a2559a7475bf1a264b0277906a6d4a57d5bb0113d536d2695bb2070"
+  },
+  "figures": [
+    "01-distributions",
+    "02-imbalance",
+    "03-dimensions",
+    "04-learning",
+    "05-restricted-batches",
+    "06-individual-rare-modes"
+  ]
+}

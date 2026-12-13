@@ -1,0 +1,54 @@
+{
+  "source_sha256": "b602a294d6a1d64a80bc5fa5c9607f6bcf1348ba8cb2e2c9c2839a966737ec82",
+  "suites": [
+    "m3-pilot",
+    "m3-convergence",
+    "m3-core"
+  ],
+  "completed": 66,
+  "costs": {
+    "m3-pilot": {
+      "completed": 10,
+      "attempts": 10,
+      "first_started": "2026-12-07T19:07:32.589679+00:00",
+      "last_finished": "2026-12-07T19:10:23.231569+00:00",
+      "max_process_rss_mib": 394.734375,
+      "training_seconds": 158.9385065897368,
+      "evaluation_seconds": 9.073145636968547,
+      "io_seconds": 1.9324272414742154,
+      "wall_seconds": 170.6476448760004
+    },
+    "m3-convergence": {
+      "completed": 2,
+      "attempts": 2,
+      "first_started": "2026-12-07T19:11:02.531718+00:00",
+      "last_finished": "2026-12-07T19:12:46.559013+00:00",
+      "max_process_rss_mib": 379.328125,
+      "training_seconds": 100.17027541441348,
+      "evaluation_seconds": 2.2530274630407803,
+      "io_seconds": 1.2321792602160713,
+      "wall_seconds": 104.02697683300357
+    },
+    "m3-core": {
+      "completed": 54,
+      "attempts": 54,
+      "first_started": "2026-12-07T19:13:17.129768+00:00",
+      "last_finished": "2026-12-07T19:33:41.721564+00:00",
+      "max_process_rss_mib": 400.796875,
+      "training_seconds": 1157.321185071145,
+      "evaluation_seconds": 51.04058130011981,
+      "io_seconds": 14.86241894018167,
+      "wall_seconds": 1224.604382880003
+    }
+  },
+  "production_seeds": [
+    11,
+    22,
+    33
+  ],
+  "time_budgets_seconds": [
+    1.0,
+    2.0,
+    3.0
+  ]
+}

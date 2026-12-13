@@ -1,0 +1,10 @@
+{
+  "method": "wflow", "phase": "pilot", "tag": "provisional-v1", "dataset": "ring8",
+  "dimension": 2, "minority_mass": 0.25, "seed_id": 101,
+  "latent_dim": 128, "width": 128, "depth": 3, "batch": 64,
+  "lr": 0.001, "device": "cpu", "precision": "float32", "threads": 1,
+  "steps": 4500, "run_seconds": 600,
+  "checkpoint_every": 100, "evaluate_every": 500, "first_eval": 100,
+  "periodic_samples": 4096, "final_samples": 200000, "chunk": 1024,
+  "projections": 32, "gallery_size": 64, "diagnose_every": 500
+}

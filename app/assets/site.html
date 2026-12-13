@@ -1,0 +1,70 @@
+<div id="wflow-site">
+  <a href="#main-content" class="skip-link">Skip to content</a>
+  <header class="site-header">
+    <div class="frame header-inner">
+      <a class="brand" href="#overview" aria-label="W-Flow Laboratory, overview">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span><strong>W-Flow Laboratory</strong><small>ONE-STEP GENERATIVE MODELING</small></span>
+      </a>
+      <nav aria-label="Laboratory pages">
+        <a href="#overview">Overview</a>
+        <a href="#synthetic">Synthetic Lab</a>
+        <a href="#image">Image Lab</a>
+        <a href="#video">Video Lab</a>
+        <a href="#results">Research Results</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main-content" class="frame">
+    <div id="app-error" role="alert" hidden></div>
+    <section id="overview" class="page">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">ONE-STEP GENERATIVE MODELING</p>
+          <h1>Wasserstein flows<br>in practice.</h1>
+          <p class="lead">Explore how W-Flow and Drifting learn from the same data. Generate fresh samples and compare what changes with rare modes, higher dimensions, and a limited compute budget.</p>
+          <div class="hero-actions"><a class="button primary" href="#synthetic">Open Synthetic Lab <span aria-hidden="true">↗</span></a><a class="button secondary" href="#results">View research results</a></div>
+        </div>
+        <figure class="hero-figure">
+          <div class="figure-heading"><div><strong>Eight-mode Gaussian mixture</strong><span>Balanced target · informative plane</span></div><span class="figure-label">M3 REFERENCE</span></div>
+          <canvas id="reference-plot" width="600" height="330" role="img" aria-label="Frozen samples from the balanced target distribution, with eight Gaussian modes arranged on a ring"></canvas>
+          <figcaption><span><i class="key target"></i>Target draws</span><span><i class="key minority"></i>Designated minority modes</span></figcaption>
+        </figure>
+      </div>
+      <div id="availability" class="availability" aria-label="Recorded experiment and model availability"></div>
+      <div class="section-intro"><div><p class="eyebrow">LIVE INFERENCE</p><h2>Choose a laboratory</h2></div></div>
+      <div class="lab-links">
+        <a href="#synthetic" class="lab-link"><div class="lab-icon point-icon" aria-hidden="true">∴</div><span class="card-arrow" aria-hidden="true">↗</span><h3>Synthetic Lab</h3><p>Explore the eight-mode mixture, vary the training condition, and compare live samples with the target.</p></a>
+        <a href="#image" class="lab-link"><div class="lab-icon" aria-hidden="true">▦</div><span class="card-arrow" aria-hidden="true">↗</span><h3>Image Lab</h3><p>Generate handwritten digits from the original M4 and residual MNIST V2 checkpoints.</p></a>
+        <a href="#video" class="lab-link"><div class="lab-icon" aria-hidden="true">▷</div><span class="card-arrow" aria-hidden="true">↗</span><h3>Video Lab</h3><p>Generate and replay short KTH clips from the verified checkpoints available in this installation.</p></a>
+      </div>
+      <section class="method-section">
+        <div class="section-intro"><div><p class="eyebrow">METHODS</p><h2>How the generators learn</h2></div></div>
+        <div class="method-grid">
+          <article><span class="method-label wflow"><i></i>W-Flow</span><p>Estimates a distribution-level direction by subtracting generated self-transport from transport toward real data. The generator fits the resulting detached targets.</p></article>
+          <article><span class="method-label drifting"><i></i>Drifting</span><p>Uses a normalized attraction and repulsion field between real and generated samples, then fits detached targets with the same generator architecture within each comparison.</p></article>
+        </div>
+        <p class="note">Each observation starts with Gaussian noise and needs one generator evaluation. Training performs additional transport or field computations, so inference latency and training time answer different questions.</p>
+        <p id="overview-finding" class="finding" hidden></p>
+      </section>
+    </section>
+    <section id="synthetic" class="page lab-page" hidden>
+      <div class="page-heading"><p class="eyebrow">CONTROLLED SYNTHETIC STUDY</p><h1>Synthetic Lab</h1><p>Compare trained generators against the eight-mode Gaussian target.</p></div>
+      <div class="lab-layout" data-lab="synthetic"></div>
+    </section>
+    <section id="image" class="page lab-page" hidden>
+      <div class="page-heading"><p class="eyebrow">HANDWRITTEN DIGITS</p><h1>Image Lab</h1><p>Draw new MNIST samples from a matched pair of one-step generators.</p></div>
+      <div class="lab-layout" data-lab="image"></div>
+    </section>
+    <section id="video" class="page lab-page" hidden>
+      <div class="page-heading"><p class="eyebrow">KTH ACTIONS</p><h1>Video Lab</h1><p>Generate ordered grayscale clips from the six-action training distribution: boxing, hand clapping, hand waving, jogging, running and walking.</p></div>
+      <div id="video-status" class="notice"></div>
+      <div class="lab-layout" data-lab="video"></div>
+    </section>
+    <section id="results" class="page" hidden>
+      <div class="page-heading"><p class="eyebrow">RECORDED EXPERIMENTS</p><h1>Research Results</h1><p>Frozen measurements from matched runs, with evaluation protocols and their limitations.</p></div>
+      <div id="research-content" aria-live="polite"></div>
+    </section>
+  </main>
+  <div class="site-footer"><div class="frame"><span>W-Flow Laboratory</span><span>{{credit}}</span></div></div>
+</div>

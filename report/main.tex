@@ -1,0 +1,280 @@
+\documentclass[11pt,a4paper,twocolumn]{article}
+\usepackage[margin=16mm,top=16mm,bottom=17mm,footskip=9mm,columnsep=6mm]{geometry}
+\usepackage{amsmath,newtxtext,newtxmath,graphicx,booktabs,caption,xcolor,titlesec,microtype}
+\usepackage[colorlinks]{hyperref}
+\definecolor{ink}{HTML}{183D46}
+\definecolor{wf}{HTML}{116B78}
+\definecolor{dr}{HTML}{A44722}
+\hypersetup{allcolors=ink,pdfauthor={Karim Abilgaziyev},pdftitle={W-Flow and Drifting for One-Step Generative Modeling}}
+\graphicspath{{figures/}}
+\newcommand{\W}{\textcolor{wf}{\textbf{W-Flow}}}
+\newcommand{\D}{\textcolor{dr}{\textbf{Drifting}}}
+\newcommand{\head}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\newcommand{\panel}[1]{\par\smallskip\noindent\includegraphics[width=\linewidth]{#1}\par}
+\newcommand{\colend}{\par\typeout{SPACE \thepage: \the\pagetotal\space of \the\pagegoal}\newpage}
+\titleformat{\section}{\color{ink}\large\bfseries}{\thesection}{.55em}{}
+\titleformat{\subsection}{\normalsize\bfseries\raggedright}{\thesubsection}{.55em}{}
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\captionsetup{hypcap=false,font=small,labelfont=bf,skip=4pt,justification=raggedright,singlelinecheck=false}
+\setlength{\tabcolsep}{3.2pt}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{1.6em}
+\raggedbottom
+\begin{document}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\twocolumn[{
+\centering
+{\fontsize{18}{20}\selectfont\bfseries W-Flow and Drifting for One-Step Generative Modeling\par}
+\vspace{4pt}{\large\bfseries Karim Abilgaziyev\par}
+{\small Department of Mathematics\\Hong Kong Baptist University\par}
+\vspace{5pt}{\color{ink}\hrule}\vspace{5pt}
+\begin{minipage}{.97\textwidth}
+\textbf{Abstract.}\enspace
+Can a one-step generator recover rare outcomes at the right frequency and in the right locations? We compare W-Flow, which follows the gradient of a Sinkhorn divergence, with Drifting, which balances attraction and repulsion. We trained 27 matched pairs on eight-component Gaussian mixtures and examined handwritten digits and human action clips. At a combined minority probability of 1\%, W-Flow recovered more mass near the rare centers than Drifting (50.4\% versus 30.5\% of the gated reference), yet assigned 1.633\% of all draws to those centers. At 0.1\%, none of its minority assignments passed the distance gate across three seeds. Increasing the dimension to 128 reversed the gated ordering at 1\%. In two dimensions at 1\%, W-Flow took about 7.2 times as long per training update. Both methods generated digits and entire clips in one pass with similar latency. Drifting achieved lower visual test distances in our single-seed comparisons. Both video models showed excessive flicker. Overall, W-Flow's advantage in recovering nearby minority mass depended on the target geometry and frequency.
+\end{minipage}\par\vspace{7pt}{\color{ink}\hrule}\vspace{5pt}
+}]
+\section{Introduction}
+A generator can put a point closer to a rare cluster than to any other cluster while still placing it far from plausible data. Counting such points as successes can change which training rule appears preferable.
+
+Diffusion samplers repeatedly denoise a state, and conventional flow matching samplers integrate a learned velocity over time \cite{ho,lipman}. Each step typically calls a network. Drifting \cite{deng} and W-Flow \cite{han} instead move samples during training and learn a direct mapping for inference.
+
+Han et al.\ report better coverage of distant minority clusters and lower ImageNet Fréchet inception distance (FID) than Drifting. We ask how those gains depend on the data distribution. We vary frequency (RQ1), dimension (RQ2) and batch size (RQ5), compare training budgets (RQ3), and test whether a single pass can capture appearance and motion (RQ4). Figure~\ref{fig:ring} illustrates why we measure location and frequency separately.
+
+\panel{ring.pdf}
+\begingroup\captionof{figure}{Eight-mode targets and final generators. Each panel uses 2,048 draws (seed 11, batch 64). The triangle marks the sole off-scale point, at $(-7.20,-12.07)$. Rows give the combined target mass of the two solid-ring modes. Points in the gaps still have a nearest center. All axes span $[-7.9,7.9]$.}\label{fig:ring}\endgroup
+\colend
+\section{Mathematical background and methods}
+\subsection{From an energy to a velocity}
+Let $p$ denote the data distribution and $\rho$ a reference law. A neural generator $G_\theta$ maps independent noise to samples. Its output law $q_\theta$ is the pushforward of $\rho$.
+\begin{equation}
+ z\sim\rho=\mathcal N(0,I),\quad x=G_\theta(z),\quad q_\theta=(G_\theta)_\#\rho .
+\end{equation}
+Thus $q_\theta(A)=\Pr(G_\theta(z)\in A)$ for any measurable set $A$. Ideally a law $q_t$ evolves to decrease an energy $\mathcal E$ by transporting mass down its first variation.
+\begin{equation}
+ \partial_t q_t+\nabla\!\cdot(q_t v_t)=0,\qquad
+ v_t=-\nabla\frac{\delta\mathcal E}{\delta q}(q_t).
+\end{equation}
+The outer gradient acts on position. Under smoothness and vanishing boundary flux, integration by parts gives
+$\frac{d}{dt}\mathcal E(q_t)=-\int\|v_t\|^2\,dq_t$. This dissipation identity concerns the continuous flow.
+
+\subsection{Entropic transport and debiasing}
+For laws $q,p$, let $\Pi(q,p)$ contain all joint laws with those marginals. Write $c(x,y)=\|x-y\|^2/2$. Entropic transport \cite{cuturi} trades cost against relative entropy (KL) to the independent product law.
+\begin{equation}
+ C_\varepsilon(q,p)=\min_{\pi\in\Pi(q,p)}
+ \left\{\int c\,d\pi+\varepsilon\,\mathrm{KL}(\pi\Vert q\otimes p)\right\}.
+\end{equation}
+With regularization strength $\varepsilon>0$, matching a law to itself can still spread mass across neighbors. W-Flow uses the Sinkhorn divergence \cite{feydy,han} to correct this bias.
+\begin{equation}
+ \mathcal E(q)=C_\varepsilon(q,p)-\tfrac12 C_\varepsilon(q,q)-\tfrac12 C_\varepsilon(p,p).
+\end{equation}
+Let $T_{q,r}(x)$ be the conditional mean destination given $x$ under the optimal coupling to $r$. With quadratic cost the negative gradient of the cross term is $T_{q,p}(x)-x$. Symmetry doubles the variation of the generated self term, cancelling its half factor. The real self term is constant. The two source positions cancel, leaving
+\begin{equation}
+ v(x)=T_{q,p}(x)-T_{q,q}(x).
+ \label{eq:velocity}
+\end{equation}
+\colend
+\subsection{Finite W-Flow updates}
+Draw independent batches of size $B$ from the generator ($X,X'$) and data ($Y$). Rows $x_i,y_j,x'_j$ are samples or their features. Couple $X$ to $U=Y$ or $X'$ with uniform masses $1/B$. For $K_{ij}=\exp[-c(x_i,u_j)/\varepsilon]$, Sinkhorn scaling from $b=\mathbf 1$ alternates
+\begin{equation}
+ a\gets \frac{\mathbf 1}{B Kb},\quad
+ b\gets \frac{\mathbf 1}{B K^\top a},\quad
+ P_{ij}=a_i K_{ij} b_j.
+\end{equation}
+We compute elementwise ratios in log space. The real and unmasked self plans give $V=B(P_+Y-P_-X')$ by~\eqref{eq:velocity}, using prescribed row mass. For unit steps we minimize
+\begin{equation}
+ \mathcal L_W=B^{-1}\sum_i
+ \|x_i-\operatorname{sg}(x_i+V_i)\|^2 .
+ \label{eq:reg}
+\end{equation}
+Stop-gradient $\operatorname{sg}$ fixes the whole target, leaving query gradient $-2V_i/B$. The optimizer has its own step size.
+
+\subsection{Drifting}
+Following Deng et al.\ \cite[Alg.~2, App.~A.6]{deng}, concatenate $U=[Y;X]$ by rows. Let $s$ be the mean cross-distance between $X$ and $U$ before masking. Set $L_{ij}=-\|x_i-u_j\|/(s\tau)$ and mask the matching negative logit by $-\infty$. For each temperature $\tau$, form
+\begin{equation}
+ A=[A_+,A_-]=\sqrt{\mathrm{softmax}_{\rm row}(L)
+ \odot\mathrm{softmax}_{\rm col}(L)} .
+\end{equation}
+The square root and product are elementwise. For feature width $d$, put $\tilde X=\sqrt d\,X/s$ and scale $Y$ likewise. With $s_i^\pm=\sum_j(A_\pm)_{ij}$, use
+\begin{equation}
+ F_{\tau,i}=s_i^-(A_+\tilde Y)_i-s_i^+(A_-\tilde X)_i .
+\end{equation}
+We regress $\tilde X$ by elementwise mean squared error onto the detached sum of $\tilde X$ and the fields at $\tau\in\{.02,.05,.2\}$, each divided by its root mean square over the batch and features. We detach scales and floor small denominators.
+
+\head{Population equilibrium}For quadratic cost and fixed $\varepsilon>0$ on a compact convex Euclidean domain, the Gaussian kernel is universal. If~\eqref{eq:velocity} vanishes everywhere, the first variation is constant. Convexity in $q$ then implies minimality, and definiteness gives $q=p$ \cite{han,feydy}. Conversely $q=p$ cancels the maps. Drifting also vanishes at equality, but the converse is known only in special cases \cite[App.~D.1]{deng}. Zero drift at sampled points alone cannot establish equality.
+
+\section{Experimental design}
+\subsection{Matched training}
+Within pairs we match architecture, initialization rule, features, update budget and Adam settings ($\beta_1=.9$, $\beta_2=.999$). Noise is the sole input. We pair seeds for real sampling, generation and evaluation using separate streams. Synthetic pairs share real draws. KTH logs confirm identical clip indices. MNIST uses the same sampler and data seed within pairs. Logs confirm digit counts per update but omit image IDs. We exclude pilots.
+\colend
+\subsection{Gaussian mixtures and measures}
+Eight centers at angles $k\pi/4$ ($k=0,\ldots,7$) lie on a radius-4 ring in the first two coordinates. Extra means are zero and covariance is $.35^2 I$. Centers 6 and 7 each receive $m/2$, the rest $(1-m)/6$. We vary $m$ in 2D at $B=64$, add dimensions at $m=.01$, and test $B=32$ at $m=.25,.01$. Nine settings and seeds 11, 22, 33 give 54 runs. A 128-D latent feeds three 128-unit SiLU layers and a linear output. We use 9k updates, rate .001, $\varepsilon=1$ and 80 iterations.
+
+Let $M$ denote a minority assignment by nearest center in the plane and $H$ a distance within the 99\% radius $.35\sqrt{-2\log .01}\simeq1.062$. For empirical generated and real laws $\hat q,\hat p$, raw and gated recovery are
+\begin{equation}
+ R=\hat q(M)/m,\qquad R_g=\hat q(M\cap H)/\hat p(M\cap H).
+\end{equation}
+Both fractions in $R_g$ use all draws. Rejection is $1-\hat q(H)$. Total variation (TV) is half the sum of absolute class probability differences. Sliced $W_1$ (SW1) averages absolute gaps between sorted projections \cite{sliced}, using 32 unit directions in the full synthetic space.
+
+\subsection{Visual comparisons}
+\textbf{MNIST} \cite{digits} uses 55k/5k/10k train/validation/test digits, $28^2$ pixels and $B=64$. Our original upsampler (project milestone M4, seed 402) used 64-D noise, full and pooled normalized pixels, 6k updates at .001, $\varepsilon=.00932$ and 40 iterations. V2 (seed 628) uses two residual upsampling blocks, pixels and two supervised feature groups at peak rate .0005.
+
+\head{KTH Actions}We split subjects before extraction (8 training, 8 validation, 9 test) \cite{video}. A spatiotemporal residual network with a resize-convolution head produces 16 grayscale frames of $64\times64$ pixels at 12.5 fps. We use seed 503, $B=32$, peak rate .0004 and five groups spanning appearance, shape and motion.
+
+\head{V2 protocol}Each study uses uniform class sampling, one paired seed, 128-D noise and 100k updates. Frozen training encoders pass query gradients and are independent of evaluators. We sum weighted losses, preserving gradients through the query encoder. For median training cost $c_g$ in group $g$, W-Flow uses $\varepsilon_g=.16c_g$, initially 80 iterations, and divides~\eqref{eq:reg} by $c_g$. We select the earliest common exponential moving average (EMA) checkpoint minimizing mean validation score across methods.
+
+\head{Video score}Let $S$ be SW1 over 64 projections of standardized action CNN features, $r$ their generated/real total variance ratio, $T$ predicted TV from uniform and $\Delta_s,\Delta_f$ static and flicker rate gaps from real. We minimize
+\begin{equation}
+ C=S+.25(T+|\Delta_s|+|\Delta_f|)+.1|\log r|.
+\end{equation}
+\colend
+\section{Experimental results}
+\subsection{Rare-mode frequency and location (RQ1)}
+For each final synthetic model we compare 200,000 generated draws with 200,000 independent real draws. We report mean $\pm$ sample SD across the three training seeds. Pairs below follow W-Flow/Drifting order.
+
+\panel{recovery.pdf}
+\begingroup\captionof{figure}{Recovery at 9k updates in 2D, batch 64. Circles denote \W{}, squares \D{}. Within each method, dots show seeds 11, 22, 33 from left to right. Lines join means. Dashed reference at 1.}\label{fig:rare}\endgroup
+
+\begingroup\captionof{table}{Minority recovery and overall rejection at the same endpoints. $R_g$ retains rejected draws in the denominator.}\label{tab:rare}\endgroup
+{\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcrrr@{}}
+\toprule
+$m$ & Model & $R$ & $R_g$ & Reject \\
+\midrule
+25\% & W & $1.014\pm.024$ & $.691\pm.014$ & 33.8\%\\
+ & D & $1.054\pm.005$ & $.917\pm.014$ & 13.1\%\\
+5\% & W & $1.088\pm.095$ & $.486\pm.037$ & 31.1\%\\
+ & D & $1.139\pm.031$ & $.658\pm.057$ & 14.7\%\\
+1\% & W & $1.633\pm.142$ & $.504\pm.106$ & 31.8\%\\
+ & D & $1.171\pm.378$ & $.305\pm.043$ & 14.6\%\\
+0.1\% & W & $.162\pm.219$ & $.000\pm.000$ & 31.2\%\\
+ & D & $1.392\pm.973$ & $.117\pm.153$ & 14.1\%\\
+\bottomrule
+\end{tabular*}\par}\smallskip
+
+At 1\%, W-Flow had higher gated recovery on every seed (paired gain $.199\pm.124$), yet assigned 1.633\% of draws to minority modes. Its mean absolute mass error was .633 percentage points versus .318. Computing error within seed before averaging matters because misses in opposite directions can cancel. The gates remove the apparent surplus for both methods (Fig.~\ref{fig:rare}).
+
+At 0.1\%, both methods assigned points to every center. Accepted minority counts in seed order were $(0,0,0)$ and $(11,0,53)$. With zero successes in 200,000 draws, the Wilson 95\% upper limit for a fixed model is still .00192\%. High variance for Drifting and higher rejection throughout for W-Flow preclude a consistent coverage advantage.
+
+\subsection{Ambient dimension (RQ2)}
+At 1\% and batch 64, mean $R_g$ fell from .504/.305 in 2D to .413/.237 in 8D and .320/.143 in 32D. At 128D the ordering reversed to $.185\pm.109$ versus $.347\pm.032$. Both lost variability along nuisance axes (SD .151/.106 versus .35 real). A random direction places only $2/d$ of its expected squared length in the informative plane. Thus W-Flow's lower 128D SW1 (.103/.135) can coexist with worse minority recovery.
+\colend
+\subsection{What smaller batches change (RQ5)}
+A real batch of size $B$ misses both minority modes with probability $(1-m)^B$. At 1\%, halving $B$ from 64 to 32 raised observed absence from 52.37\% to 71.97\%, close to the theoretical 52.56\% and 72.50\%.
+
+At equal updates the paired changes in $R_g$ (32 minus 64) were $-.036\pm.095$ and $-.019\pm.214$. At 25\% they were $-.166\pm.019$ and $-.125\pm.041$. The larger declines in the balanced case caution against attributing every loss to missing rare examples. These two contrasts establish a loss of visibility at 1\% but give little evidence for a selective W-Flow penalty.
+
+Equalizing observations changes the comparison. At 1\% and 288,000 real draws, 9k updates of 32 versus 4.5k of 64 yielded 36.6\% versus 33.7\% rejection for W-Flow and 21.8\% versus 25.8\% for Drifting. At 9k updates each, the smaller batch raised rejection for both.
+
+\subsection{Training time and solver accuracy (RQ3)}
+\panel{learning.pdf}
+\begingroup\captionof{figure}{Same learning histories by updates and active CPU time (log horizontal axes). Each line is one training seed at 1\%, 2D, batch 64. Solid \W{}, dashed \D{}. Each checkpoint uses 4,096 draws. Lower SW1 is better.}\label{fig:cost}\endgroup
+
+For the 2D mixture at 1\% and batch 64, an update took 4.34 ms for W-Flow and .60 ms for Drifting. W-Flow computes another generator batch and scales two dense plans repeatedly. At a three-second training cap, W-Flow reached a recorded step of 500 in all three runs. Drifting reached 4,500 twice and 5,000 once. Mean SW1 was $.327\pm.048$ versus $.211\pm.051$. At equal 9k updates the larger final samples gave .234/.129. Inference rates at batch 1,024 were much closer, 2.20/2.28 million points per second.
+
+\head{Numerical check}Of 486 synthetic probes, 13 cross and four self plans exceeded .02 row marginal $\ell_1$ error. On the worst flagged checkpoint from each of eight runs, increasing iterations from 80 to 160 cut the largest error from .0434 to .00417. Median time for both maps rose from 3.52 to 6.88 ms. This fixed-particle check leaves the effect on learned weights unknown.
+
+KTH training encountered a marginal failure at step 3,250. W-Flow resumed at 3,000 with unchanged regularization, doubling iterations on offending plans. All 2,234 recorded retries met .02 tolerance at 160 iterations. This change affects video training alone.
+\colend
+\subsection{Visual cost at matched budgets (RQ3)}
+\begingroup\captionof{table}{Cumulative generator training seconds and median one-sample inference milliseconds. Each entry lists W/D. Training covers the full budget. We time the selected weights.}\label{tab:cost}\endgroup
+{\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Study & Parameters & Training (s) & Pass (ms)\\
+\midrule
+Original digits &111,705&105/49&1.20/1.16\\
+Digits V2 &473,425&7,400/2,599&1.45/1.43\\
+Video V2 &1,229,873&29,756/16,895&4.39/4.30\\
+\bottomrule
+\end{tabular*}\par}\smallskip
+We time 20 synchronized passes after five warm-ups (resident noise, seed 4226), excluding encoding and scoring. Training time includes sampling and optimization. Wall time also includes evaluation, saves and the failed KTH attempt.
+
+We compare validation scores at equal updates and equal wall time using feature Fréchet distance on 500 digits and composite score on 96 clips. At 100k W-Flow scored lower on both (25.12/25.68 and .2055/.2271). The latest states within the shorter wall time reversed both rankings. At 2,649.30 s the digit scores were 26.43/25.68 (30k/100k), and at 17,032.58 s video scored .2716/.2271 (55k/100k). The 5k save interval leaves unequal slack.
+
+\subsection{Handwritten digits (RQ4)}
+We measure Fréchet distance (FD) between Gaussians fitted to 64-dimensional reader features \cite{fd}. This replaces Inception features with an independent digit CNN (98.13\% real test accuracy). TV compares all predictions with a uniform prior. Low confidence means below 80\%.
+
+\begingroup\captionof{table}{MNIST test, 10,000 generated per method and 1,000 real per digit, with repeats (9,786 unique). Lower is better.}\endgroup
+{\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Step & FD & TV & Low (\%)\\\midrule
+Original 6k &19.590/24.004&.0723/.0531&27.27/26.65\\
+V2 20k &12.135/11.298&.0678/.0374&23.75/21.51\\
+V2 95k &8.595/7.206&.0531/.0332&20.96/17.20\\
+\bottomrule
+\end{tabular*}\par}\smallskip
+The 500-draw validation FD selected 95k from 17 V2 pairs. Its ordering (22.060/22.623) reversed on test. FD depends on sample count. Both methods improved over 20k within V2. The original study also differed in architecture, features, seed and averaging.
+
+\smallskip\noindent\includegraphics[width=.49\linewidth]{digits-wflow.png}\hfill\includegraphics[width=.49\linewidth]{digits-drifting.png}
+\begingroup\captionof{figure}{Complete 95k EMA galleries, seed 441. \W{} left, \D{} right. Many digits are legible, with broken or joined strokes in both grids.}\endgroup
+\colend
+\subsection{Six-action video (RQ4)}
+The action CNN scored 79.58\% on 480 real validation clips, 53.96\% shuffled and 36.88\% with one frame repeated. The 96-draw composite selected 90k from 20 pairs. On held-out subjects, Drifting had lower $S$ and $C$. W-Flow had fewer low-confidence predictions (44 vs.\ 51).
+
+\begingroup\captionof{table}{KTH test. 240 draws per method vs.\ 240 unique references (40/action). Low indicates confidence below 70\%.}\label{tab:kth}\endgroup
+{\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Model & $S$ & $T$ & $r$ & $C$ & Low\\\midrule
+\W & .13232&.1417&.951&.19257&18.33\%\\
+\D & .12450&.1208&.991&.17335&21.25\%\\
+\bottomrule
+\end{tabular*}\par}
+\panel{actions.pdf}
+\begingroup\captionof{figure}{Classifier-predicted empirical class probabilities, 90k EMA. Labels count top predictions across all 240 clips, including uncertain ones. The dashed line marks $1/6$ (16.67\%).}\label{fig:actions}\endgroup
+
+Jogging accounted for 26.25\%/27.50\% of predictions. W-Flow also overrepresented boxing (21.25\%). Drifting underrepresented walking (11.25\%). Summing excesses above uniform gives prior TV $T$. A closer prior match need not mean more recognizable actions.
+
+\head{Motion}We average absolute first and second frame differences outside padding. Static and flicker flags use the bottom 5\% of training first differences and top 5\% of second differences, respectively. Second differences averaged .02565/.02501 versus .02051 ordered, .04861 shuffled and zero repeated. Flicker reached 9.17\%/8.75\% versus 4.17\% real. Brightness averaged .730/.732 versus .508 real.
+
+\smallskip
+{\centering
+\includegraphics[width=.88\linewidth]{clips-wflow.png}\par
+\includegraphics[width=.88\linewidth]{clips-drifting.png}\par}
+\begingroup\captionof{figure}{First two 90k EMA clips per method, frames 1, 5, 9, 13 and 16. \W{} above, \D{} below. Silhouettes often blur or distort as they move.}\endgroup
+\colend
+\fontsize{10.35}{12.6}\selectfont
+\section{Discussion}
+\subsection{What balanced matching can miss}
+At $m=.01$ and $B=64$, many batches contain no rare observations. A single one demands $1/64=1.5625\%$ of the transport mass. With few generated neighbors, a balanced plan may pull distant particles toward it. The next batch may offer no such pull. Such fluctuations could leave points between clusters, although RQ5 established no selective small-batch penalty for W-Flow.
+
+Drifting's local affinities may also give little attraction to isolated targets. Han et al.\ placed two rare clusters far from six dominant ones \cite[Fig.~6]{han}. Our ring has equally spaced neighbors. A model may reach a mode yet miss its probability or internal spread. Our gate checks only two coordinates.
+
+\subsection{From population flow to optimization}
+Under growth and Lipschitz bounds on velocity, interpolated Euler particle laws converge almost surely to the population flow in quadratic Wasserstein distance, uniformly on finite intervals as both sample sizes grow and the step vanishes \cite[Thm.~3.1]{han}. The Sinkhorn verification assumes bounded support and fixed positive $\varepsilon$. Our Gaussian laws are unbounded. Unit steps, independent resampling, finite solves and fitting many displacements with one network fall outside this guarantee. Neither the equilibrium characterization nor particle convergence establishes neural convergence or superior coverage.
+
+Extra coordinates alter the cost scale relative to $\varepsilon$. Drifting combines normalized fields while W-Flow retains displacement magnitudes within each feature group. Matching Adam settings need not tune both signals equally well.
+
+\subsection{Computational Resources and Hardware Limitations}
+We ran FP32 on Apple Silicon. We used one M4 CPU thread for mixtures and Metal (MPS) for visual training, on M4 for MNIST V2 and M6 for original MNIST and KTH. We benchmarked visual inference on M4 MPS. Peak process resident memory reached 12,138 MiB for MNIST V2 and 2,592 MiB for KTH.
+
+Available memory and training time constrained generator capacity, visual batches (64 images or 32 clips), training length, tuning and repetitions. We ran one pair per visual study and capped V2 at 100k updates. Han et al.'s ImageNet L/2 transformer used 200k updates, pretrained latent features, classifier-free guidance and 8,192 generated samples per update (128 class groups of 64). At 1,280 epochs they reported FID 1.35/1.54 \cite[Tables~4--5]{han}. Our batches mix classes. Capacity, feature geometry and sampling could each affect the ranking. We cannot isolate a scale effect.
+
+\section{Limitations and future work}
+Earlier MNIST studies used the test set. KTH reports reuse generated draws with different real subjects. Human recognition remains unverified and we deferred the diffusion baseline.
+\colend
+We would vary batch size and entropy at fixed queries and repeat matched-time runs across seeds. Unbalanced transport can reduce minibatch smoothing in domain adaptation \cite{fatras} but could sacrifice rare mass here.
+
+\section{Conclusion}
+W-Flow recovered more nearby minority mass at 1\% without a consistent advantage (RQ1). Higher dimension reversed the ordering (RQ2). Smaller batches reduced visibility (RQ5). Drifting trained faster with similar latency (RQ3). Both generated legible digits but ambiguous actions (RQ4).
+
+\section{Reproducibility and demonstration}
+We supply code, seeds, checkpoints and an executed notebook. W-Flow Laboratory (\texttt{./demo.sh}) generates points, digits and clips and displays recorded results.
+
+\section*{Acknowledgments}
+{\raggedright The author would like to thank Dr.~Amy Pang for introducing him to the paper on one-step generative modeling via Wasserstein gradient flows, which inspired this research project. The author gratefully acknowledges a fellow student for providing access to a Mac mini, which supported the training of the generative models used in this study.
+
+\smallskip\noindent ChatGPT was used to brainstorm research questions and support the understanding of scientific literature, while OpenAI Codex assisted with software development.\par}
+
+\begingroup
+\renewcommand{\refname}{References}
+\let\oldbib\thebibliography
+\renewcommand{\thebibliography}[1]{\oldbib{#1}\fontsize{8.6}{9.6}\selectfont\raggedright\setlength\itemsep{1pt}\setlength\parskip{0pt}}
+\bibliographystyle{unsrt}
+\bibliography{references}
+\endgroup
+\par\typeout{SPACE \thepage: \the\pagetotal\space of \the\pagegoal}
+\end{document}

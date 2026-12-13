@@ -1,0 +1,14 @@
+{
+  "version": "m5-v2-resize",
+  "pilot_steps": 300, "pilot_seed": 502, "production_seed": 503,
+  "budgets": [5000, 20000, 50000, 100000, 200000],
+  "pilot_batch": 16, "batch": 32, "lr": 0.0004, "warmup": 100, "ema_decay": 0.995,
+  "epsilon_ratio": 0.16, "iterations": 80,
+  "sinkhorn_policy": {"marginal_l1": 0.02, "max_iterations": 1280},
+  "weights": {
+    "appearance": 0.15, "fine": 0.30, "shape": 0.25, "motion": 0.15, "global": 0.15
+  },
+  "encoder_steps": 650, "evaluator_steps": 850, "encoder_batch": 24,
+  "encoder_lr": 0.001, "checkpoint_every": 250, "gallery_every": 1000,
+  "retain_every": 5000, "stage_hours": 22, "max_queue_hours": 24
+}

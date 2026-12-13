@@ -1,0 +1,23 @@
+{
+  "budget": 100000,
+  "device": "mps",
+  "runs": {
+    "wflow": "6d1d010442b66de4c42bb383411e15b53a40977864824f0b69aeedbe0ee4b0c6",
+    "drifting": "a60fa1c1c5e4028c735b0229b43bc7c0b11fa2f1d6fee4d15ffdb638800c7fb4"
+  },
+  "global_step": 90000,
+  "selected": {
+    "wflow": {
+      "run": "59fd86140cde5f5d7f26aeed74088a8c8dcd3f66d18262ee716dd184e72d2990",
+      "step": 40000,
+      "score": 0.21411518113934672,
+      "sha256": "f3d395e6c863e8a698470c871c3f43cd6640401b538e6c50e079ca876b1b85cc"
+    },
+    "drifting": {
+      "run": "640eaee18c64a7fb82b8dda2777855499f378c3c821dfc2a8c216be7a0da40bb",
+      "step": 40000,
+      "score": 0.2133540316301522,
+      "sha256": "f5c72fe03330448ea70798fcbd5e2c4809fdc668791388ec4beaf78deec29f82"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "smoke": {
+    "base": {"phase":"smoke","tag":"m2-smoke","steps":24,"first_eval":4,"checkpoint_every":4,"evaluate_every":8,"diagnose_every":8,"periodic_samples":128,"final_samples":256,"chunk":64,"gallery_size":16,"dimension":8},
+    "seeds":[701], "groups":[{"name":"smoke","priority":0,"conditions":[{}]}]
+  },
+  "m3-pilot": {
+    "base":{"phase":"pilot","tag":"m3-gate-v1"}, "seeds":[201],
+    "groups":[
+      {"name":"learning","priority":0,"conditions":[{"steps":9000},{"minority_mass":0.01,"steps":9000}]},
+      {"name":"dimension","priority":1,"conditions":[{"minority_mass":0.01,"dimension":32},{"minority_mass":0.01,"dimension":128}]},
+      {"name":"rare","priority":2,"conditions":[{"minority_mass":0.001}]}
+    ]
+  },
+  "m3-convergence": {
+    "base":{"phase":"pilot","tag":"m3-convergence-balanced-v1","steps":20000},
+    "seeds":[201], "groups":[{"name":"learning-extension","priority":0,"conditions":[{"minority_mass":0.25}]}]
+  },
+  "m3-core": {
+    "base":{"phase":"production","tag":"m3-production-9k-l80-v1","steps":9000}, "seeds":[11,22,33],
+    "groups":[
+      {"name":"S1","priority":0,"conditions":[{"minority_mass":0.25},{"minority_mass":0.01},{"minority_mass":0.05},{"minority_mass":0.001}]},
+      {"name":"S2","priority":1,"conditions":[{"minority_mass":0.01,"dimension":8},{"minority_mass":0.01,"dimension":32},{"minority_mass":0.01,"dimension":128}]},
+      {"name":"S3","priority":2,"conditions":[{"minority_mass":0.25,"batch":32},{"minority_mass":0.01,"batch":32}]}
+    ]
+  }
+}
